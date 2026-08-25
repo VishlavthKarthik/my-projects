@@ -1,0 +1,36 @@
+{
+  "name": "real-time-chat-app",
+  "version": "1.0.0",
+  "description": "Full-featured real-time multi-channel chat and direct messaging application built with Node.js, Express, and Socket.IO",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "chat",
+    "socket.io",
+    "realtime",
+    "websocket",
+    "nodejs",
+    "express",
+    "direct-messaging",
+    "channels"
+  ],
+  "author": "Vishlavth Karthik",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}

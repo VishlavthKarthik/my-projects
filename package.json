@@ -1,0 +1,13 @@
+{
+  "name": "my-projects",
+  "version": "1.0.0",
+  "description": "Portfolio of production-ready web applications & APIs by Vishlavth Karthik",
+  "scripts": {
+    "test:all": "npm --prefix ./-Task-Manager-API-Backend-Node.js-MySQL- test && npm --prefix ./FullStack_Ecommerce_App test && npm --prefix ./real-time-chat-app test",
+    "start:task-manager": "npm --prefix ./-Task-Manager-API-Backend-Node.js-MySQL- start",
+    "start:ecommerce": "npm --prefix ./FullStack_Ecommerce_App start",
+    "start:chat": "npm --prefix ./real-time-chat-app start"
+  },
+  "author": "Vishlavth Karthik",
+  "license": "MIT"
+}

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseChat | Real-Time Collaboration & Messaging</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden font-sans antialiased">
+
+  <!-- Main Chat Workspace Shell -->
+  <div class="flex-1 flex overflow-hidden">
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 select-none">
+      <!-- Workspace Brand -->
+      <div>
+        <div class="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+              💬
+            </div>
+            <div>
+              <h1 class="text-sm font-bold text-white tracking-tight">PulseChat</h1>
+              <p class="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Connected
+              </p>
+            </div>
+          </div>
+          <button onclick="openNewRoomModal()" title="Create Channel" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+
+        <!-- Channels List -->
+        <div class="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-140px)] hide-scrollbar">
+          <div>
+            <div class="px-2 py-1 flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <span>Text Channels</span>
+              <span id="channelCount" class="text-slate-500">4</span>
+            </div>
+            <div id="roomList" class="mt-1 space-y-0.5 text-xs">
+              <!-- Rooms rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Direct Messages List -->
+          <div>
+            <div class="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <span>Direct Messages</span>
+            </div>
+            <div id="dmUserList" class="mt-1 space-y-0.5 text-xs">
+              <!-- DM users rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current User Profile Footer -->
+      <div class="p-3 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="relative">
+            <div id="myAvatar" class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-base shadow">
+              👨‍💻
+            </div>
+            <span id="myStatusDot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
+          </div>
+          <div class="min-w-0">
+            <p id="myUsername" class="text-xs font-bold text-white truncate cursor-pointer hover:underline" onclick="promptChangeName()">Alex Dev</p>
+            <select onchange="handleStatusChange(this.value)" class="bg-transparent text-[10px] text-slate-400 font-medium focus:outline-none cursor-pointer">
+              <option value="online" class="bg-slate-900">🟢 Online</option>
+              <option value="away" class="bg-slate-900">🟡 Away</option>
+              <option value="busy" class="bg-slate-900">🔴 Do Not Disturb</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Central Chat Room Viewport -->
+    <main class="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+      <!-- Channel Top Header -->
+      <header class="h-16 px-6 border-b border-slate-800/80 bg-slate-900/40 backdrop-blur flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="text-lg text-slate-400 font-bold" id="currentRoomIcon">#</span>
+          <div>
+            <h2 id="currentRoomTitle" class="text-sm font-bold text-white">general</h2>
+            <p id="currentRoomTopic" class="text-xs text-slate-400 truncate max-w-md">Company-wide general discussions</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative hidden sm:block">
+            <input type="text" id="msgSearchInput" oninput="filterMessages(this.value)" placeholder="Search messages..." class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 pl-8 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+            <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <button onclick="toggleRightSidebar()" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Message History Stream -->
+      <div id="messagesContainer" class="flex-1 p-6 overflow-y-auto space-y-4">
+        <!-- Messages rendered via JS -->
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typingIndicator" class="px-6 py-1 text-[11px] text-slate-400 italic h-6">
+        <!-- "Alice is typing..." -->
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="p-4 border-t border-slate-800/80 bg-slate-900/30">
+        <form onsubmit="handleSendMessage(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-2 focus-within:border-indigo-500 transition shadow-lg">
+          <button type="button" onclick="sendAttachmentMock()" title="Attach file" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition">
+            📎
+          </button>
+          <input type="text" id="messageInput" oninput="handleTypingEvent()" placeholder="Message #general... (Press Enter to send)" class="flex-1 bg-transparent text-sm text-slate-200 placeholder-slate-500 focus:outline-none px-2" autocomplete="off">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="insertEmoji('🚀')" class="p-1.5 hover:bg-slate-800 rounded-lg text-sm">🚀</button>
+            <button type="button" onclick="insertEmoji('🔥')" class="p-1.5 hover:bg-slate-800 rounded-lg text-sm">🔥</button>
+            <button type="button" onclick="insertEmoji('👍')" class="p-1.5 hover:bg-slate-800 rounded-lg text-sm">👍</button>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-md shadow-indigo-500/20">
+              Send
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Right Sidebar (Members & Channel Details) -->
+    <aside id="rightSidebar" class="w-64 bg-slate-900 border-l border-slate-800 flex flex-col justify-between shrink-0 transition-all duration-300">
+      <div class="p-4 space-y-6 overflow-y-auto">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">About Channel</h3>
+          <p id="sideTopic" class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800/80 leading-relaxed">
+            Company-wide general discussions
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Online Members</span>
+            <span id="onlineCount" class="text-emerald-400 font-mono">1</span>
+          </div>
+          <div id="membersList" class="space-y-2 text-xs">
+            <!-- Members rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div id="newRoomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+      <button onclick="closeNewRoomModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2">✕</button>
+      <h3 class="text-base font-bold text-white mb-4">Create Channel</h3>
+      <form onsubmit="handleCreateRoom(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Channel Name</label>
+          <input type="text" id="newRoomName" required placeholder="e.g. design-system" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Topic / Description</label>
+          <input type="text" id="newRoomTopic" placeholder="Channel purpose..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200">
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition text-xs mt-2">
+          Create Channel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Socket Script -->
+  <script>
+    let socket;
+    let currentUser = {
+      username: localStorage.getItem('pulse_user') || `Developer_${Math.floor(100 + Math.random() * 900)}`,
+      avatar: '👨‍💻',
+      status: 'online'
+    };
+    let currentRoom = 'general';
+    let isDirectChat = false;
+    let directRecipient = null;
+    let allMessages = [];
+    let typingTimeout;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('myUsername').innerText = currentUser.username;
+      initSocket();
+    });
+
+    function initSocket() {
+      socket = io();
+
+      socket.on('connect', () => {
+        socket.emit('user:join', currentUser);
+      });
+
+      socket.on('session:init', (data) => {
+        currentUser = data.user;
+        renderRooms(data.rooms);
+        renderUsers(data.onlineUsers);
+        allMessages = data.messages || [];
+        renderMessages(allMessages);
+      });
+
+      socket.on('room:history', (data) => {
+        allMessages = data.messages || [];
+        renderMessages(allMessages);
+      });
+
+      socket.on('message:received', (msg) => {
+        if (!isDirectChat && msg.roomId === currentRoom) {
+          allMessages.push(msg);
+          renderMessages(allMessages);
+        }
+      });
+
+      socket.on('direct:received', (dm) => {
+        if (isDirectChat && ((dm.from.username === directRecipient) || (dm.from.username === currentUser.username))) {
+          allMessages.push({
+            id: dm.id,
+            sender: dm.from,
+            text: dm.text,
+            timestamp: dm.timestamp,
+            reactions: {}
+          });
+          renderMessages(allMessages);
+        }
+      });
+
+      socket.on('message:reaction_update', (data) => {
+        const msg = allMessages.find(m => m.id === data.messageId);
+        if (msg) {
+          msg.reactions = data.reactions;
+          renderMessages(allMessages);
+        }
+      });
+
+      socket.on('users:update', (users) => {
+        renderUsers(users);
+      });
+
+      socket.on('chat:typing', (data) => {
+        const ind = document.getElementById('typingIndicator');
+        if (data.isTyping) {
+          ind.innerText = `${data.username} is typing...`;
+        } else {
+          ind.innerText = '';
+        }
+      });
+
+      socket.on('system:notification', (notice) => {
+        const c = document.getElementById('messagesContainer');
+        const el = document.createElement('div');
+        el.className = 'text-center text-[11px] text-slate-500 font-mono py-1';
+        el.innerText = `— ${notice.text} —`;
+        c.appendChild(el);
+        c.scrollTop = c.scrollHeight;
+      });
+    }
+
+    function renderRooms(rooms) {
+      const c = document.getElementById('roomList');
+      document.getElementById('channelCount').innerText = rooms.length;
+      c.innerHTML = rooms.map(r => `
+        <button onclick="switchRoom('${r.id}', '${r.topic}')" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between transition ${currentRoom === r.id && !isDirectChat ? 'bg-indigo-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800/80'}">
+          <span class="flex items-center gap-2 truncate">
+            <span class="text-slate-400">${r.icon || '#'}</span>
+            ${r.name}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function renderUsers(users) {
+      const dmList = document.getElementById('dmUserList');
+      const membersList = document.getElementById('membersList');
+      const count = document.getElementById('onlineCount');
+
+      count.innerText = users.length;
+
+      // Filter out self for DMs
+      const others = users.filter(u => u.username !== currentUser.username);
+      dmList.innerHTML = others.map(u => `
+        <button onclick="startDirectChat('${u.username}', '${u.avatar}')" class="w-full text-left px-3 py-2 rounded-xl flex items-center gap-2 transition ${isDirectChat && directRecipient === u.username ? 'bg-indigo-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800/80'}">
+          <span class="relative">
+            <span>${u.avatar}</span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${u.status === 'away' ? 'bg-amber-400' : u.status === 'busy' ? 'bg-rose-500' : 'bg-emerald-400'}"></span>
+          </span>
+          <span class="truncate">${u.username}</span>
+        </button>
+      `).join('');
+
+      membersList.innerHTML = users.map(u => `
+        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/60 border border-slate-800/60">
+          <span class="text-base">${u.avatar}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white truncate">${u.username}</p>
+            <p class="text-[10px] text-slate-400 capitalize">${u.status || 'online'}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMessages(messages) {
+      const c = document.getElementById('messagesContainer');
+      if (!messages.length) {
+        c.innerHTML = `<div class="py-12 text-center text-slate-500 text-xs">No messages yet. Send the first message!</div>`;
+        return;
+      }
+
+      c.innerHTML = messages.map(m => `
+        <div class="flex items-start gap-3 group hover:bg-slate-900/30 p-2 rounded-2xl transition">
+          <div class="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center text-lg shrink-0 border border-slate-700/50">
+            ${m.sender?.avatar || '👤'}
+          </div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${m.sender?.username || 'Anonymous'}</span>
+              <span class="text-[10px] text-slate-500">${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <div class="text-xs text-slate-200 leading-relaxed break-words bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80 inline-block">
+              ${m.text}
+            </div>
+            ${m.reactions && Object.keys(m.reactions).length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${Object.entries(m.reactions).map(([emoji, userList]) => `
+                  <button onclick="handleReaction('${m.id}', '${emoji}')" class="px-2 py-0.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-[11px] flex items-center gap-1 font-mono text-slate-200">
+                    <span>${emoji}</span>
+                    <span class="font-bold text-indigo-400">${userList.length}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <div class="opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
+            <button onclick="handleReaction('${m.id}', '👍')" class="p-1 hover:bg-slate-800 rounded text-xs">👍</button>
+            <button onclick="handleReaction('${m.id}', '❤️')" class="p-1 hover:bg-slate-800 rounded text-xs">❤️</button>
+            <button onclick="handleReaction('${m.id}', '🚀')" class="p-1 hover:bg-slate-800 rounded text-xs">🚀</button>
+          </div>
+        </div>
+      `).join('');
+      c.scrollTop = c.scrollHeight;
+    }
+
+    function switchRoom(roomId, topic) {
+      isDirectChat = false;
+      directRecipient = null;
+      currentRoom = roomId;
+      document.getElementById('currentRoomTitle').innerText = roomId;
+      document.getElementById('currentRoomIcon').innerText = '#';
+      document.getElementById('currentRoomTopic').innerText = topic || `Channel #${roomId}`;
+      document.getElementById('sideTopic').innerText = topic || `Channel #${roomId}`;
+      document.getElementById('messageInput').placeholder = `Message #${roomId}...`;
+      socket.emit('room:join', { roomId });
+    }
+
+    async function startDirectChat(username, avatar) {
+      isDirectChat = true;
+      directRecipient = username;
+      document.getElementById('currentRoomTitle').innerText = `@${username}`;
+      document.getElementById('currentRoomIcon').innerText = avatar;
+      document.getElementById('currentRoomTopic').innerText = `Direct conversation with ${username}`;
+      document.getElementById('sideTopic').innerText = `Direct 1-on-1 messaging session`;
+      document.getElementById('messageInput').placeholder = `Message @${username}...`;
+
+      try {
+        const res = await fetch(`/api/direct/${currentUser.username}/${username}`);
+        const data = await res.json();
+        allMessages = (data.data || []).map(dm => ({
+          id: dm.id,
+          sender: dm.from,
+          text: dm.text,
+          timestamp: dm.timestamp,
+          reactions: {}
+        }));
+        renderMessages(allMessages);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (isDirectChat && directRecipient) {
+        socket.emit('direct:message', { toUsername: directRecipient, text });
+      } else {
+        socket.emit('chat:message', { text, roomId: currentRoom });
+      }
+
+      input.value = '';
+      socket.emit('chat:typing', { roomId: currentRoom, isTyping: false });
+    }
+
+    function handleTypingEvent() {
+      socket.emit('chat:typing', { roomId: currentRoom, isTyping: true });
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        socket.emit('chat:typing', { roomId: currentRoom, isTyping: false });
+      }, 2000);
+    }
+
+    function handleReaction(messageId, emoji) {
+      socket.emit('message:reaction', { messageId, emoji, roomId: currentRoom });
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById('messageInput');
+      input.value += ` ${emoji} `;
+      input.focus();
+    }
+
+    function sendAttachmentMock() {
+      const input = document.getElementById('messageInput');
+      input.value = '📎 [Attachment: system_architecture_diagram.pdf (1.4MB)]';
+      input.focus();
+    }
+
+    function handleStatusChange(status) {
+      socket.emit('user:status', { status });
+      const dot = document.getElementById('myStatusDot');
+      dot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 border-2 border-slate-900 rounded-full ${
+        status === 'away' ? 'bg-amber-400' : status === 'busy' ? 'bg-rose-500' : 'bg-emerald-500'
+      }`;
+    }
+
+    function promptChangeName() {
+      const newName = prompt('Enter your display name:', currentUser.username);
+      if (newName && newName.trim()) {
+        currentUser.username = newName.trim();
+        localStorage.setItem('pulse_user', currentUser.username);
+        document.getElementById('myUsername').innerText = currentUser.username;
+        socket.emit('user:join', currentUser);
+      }
+    }
+
+    function toggleRightSidebar() {
+      document.getElementById('rightSidebar').classList.toggle('hidden');
+    }
+
+    function openNewRoomModal() {
+      document.getElementById('newRoomModal').classList.remove('hidden');
+      document.getElementById('newRoomModal').classList.add('flex');
+    }
+
+    function closeNewRoomModal() {
+      document.getElementById('newRoomModal').classList.add('hidden');
+      document.getElementById('newRoomModal').classList.remove('flex');
+    }
+
+    async function handleCreateRoom(e) {
+      e.preventDefault();
+      const name = document.getElementById('newRoomName').value.trim();
+      const topic = document.getElementById('newRoomTopic').value.trim();
+
+      try {
+        const res = await fetch('/api/rooms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, topic })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeNewRoomModal();
+          const roomsRes = await fetch('/api/rooms');
+          const roomsData = await roomsRes.json();
+          renderRooms(roomsData.data || []);
+          switchRoom(data.data.id, data.data.topic);
+        }
+      } catch (err) {
+        alert('Could not create room');
+      }
+    }
+  </script>
+</body>
+</html>

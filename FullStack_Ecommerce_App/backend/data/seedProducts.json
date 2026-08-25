@@ -1,0 +1,148 @@
+[
+  {
+    "id": 1,
+    "name": "SonicPro Wireless ANC Headphones",
+    "description": "High-fidelity wireless active noise-cancelling headphones with 40-hour battery life, spatial audio, and premium memory foam ear cushions.",
+    "category": "Audio",
+    "price": 199.99,
+    "discountPrice": 169.99,
+    "rating": 4.8,
+    "reviewCount": 142,
+    "stock": 35,
+    "featured": true,
+    "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+    "specs": {
+      "Battery": "40 Hours",
+      "Connectivity": "Bluetooth 5.3",
+      "Noise Cancellation": "Active Hybrid ANC",
+      "Weight": "250g"
+    }
+  },
+  {
+    "id": 2,
+    "name": "Apex Chrono Smartwatch Series 7",
+    "description": "Next-generation AMOLED smartwatch with ECG monitor, titanium case, SpO2 sensor, and multi-sport GPS tracking.",
+    "category": "Wearables",
+    "price": 249.99,
+    "discountPrice": 219.99,
+    "rating": 4.7,
+    "reviewCount": 98,
+    "stock": 20,
+    "featured": true,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80",
+    "specs": {
+      "Display": "1.4-inch AMOLED",
+      "Water Resistance": "50m (5 ATM)",
+      "Battery": "7 Days",
+      "Material": "Grade 5 Titanium"
+    }
+  },
+  {
+    "id": 3,
+    "name": "Nova Mechanical Gaming Keyboard",
+    "description": "Hot-swappable RGB mechanical keyboard with custom linear switches, PBT keycaps, and aircraft-grade aluminum frame.",
+    "category": "Electronics",
+    "price": 129.99,
+    "discountPrice": null,
+    "rating": 4.9,
+    "reviewCount": 210,
+    "stock": 50,
+    "featured": true,
+    "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80",
+    "specs": {
+      "Switches": "Hot-swappable Linear Red",
+      "Backlight": "Per-key RGB 16.8M colors",
+      "Layout": "Tenkeyless (87 Keys)"
+    }
+  },
+  {
+    "id": 4,
+    "name": "UltraFit Cloudstride Running Shoes",
+    "description": "Ergonomic breathable running sneakers with responsive nitrogen-infused foam cushioning and grippy all-terrain rubber outsole.",
+    "category": "Footwear",
+    "price": 119.99,
+    "discountPrice": 99.99,
+    "rating": 4.6,
+    "reviewCount": 85,
+    "stock": 40,
+    "featured": false,
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80",
+    "specs": {
+      "Upper": "Engineered Knit Mesh",
+      "Cushioning": "Nitrogen-Infused EVA",
+      "Arch Support": "Neutral"
+    }
+  },
+  {
+    "id": 5,
+    "name": "Lumix Minimalist Desk Lamp with Wireless Charger",
+    "description": "Modern aluminum LED desk lamp with adjustable color temperatures, touch slider brightness, and integrated 15W Qi fast charging base.",
+    "category": "Electronics",
+    "price": 79.99,
+    "discountPrice": 64.99,
+    "rating": 4.5,
+    "reviewCount": 64,
+    "stock": 18,
+    "featured": false,
+    "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80",
+    "specs": {
+      "Color Temp": "2700K - 6500K",
+      "Charging": "15W Qi Fast Wireless",
+      "CRI": "> 95"
+    }
+  },
+  {
+    "id": 6,
+    "name": "Vanguard Leather Commuter Backpack",
+    "description": "Handcrafted top-grain leather backpack with padded 16-inch laptop compartment, weather-resistant zippers, and USB charging passthrough.",
+    "category": "Accessories",
+    "price": 159.99,
+    "discountPrice": null,
+    "rating": 4.9,
+    "reviewCount": 115,
+    "stock": 25,
+    "featured": true,
+    "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80",
+    "specs": {
+      "Capacity": "22 Liters",
+      "Laptop Fit": "Up to 16-inch MacBook Pro",
+      "Material": "Full Grain Vintage Leather"
+    }
+  },
+  {
+    "id": 7,
+    "name": "AeroStream Portable True Wireless Earbuds",
+    "description": "Ultra-compact in-ear earbuds with environmental noise cancellation, IPX7 water resistance, and crystal-clear call microphones.",
+    "category": "Audio",
+    "price": 89.99,
+    "discountPrice": 69.99,
+    "rating": 4.4,
+    "reviewCount": 78,
+    "stock": 60,
+    "featured": false,
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&q=80",
+    "specs": {
+      "Playtime": "32 Hours Total",
+      "Water Resistance": "IPX7 Waterproof",
+      "Codecs": "AAC / aptX / SBC"
+    }
+  },
+  {
+    "id": 8,
+    "name": "Prism Ultra-Wide 4K Gaming Monitor 34\"",
+    "description": "Curved 34-inch 144Hz 1ms IPS gaming display with HDR600, 99% sRGB color gamut, and dual HDMI 2.1 & USB-C 90W power delivery.",
+    "category": "Electronics",
+    "price": 549.99,
+    "discountPrice": 489.99,
+    "rating": 4.8,
+    "reviewCount": 52,
+    "stock": 12,
+    "featured": true,
+    "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&q=80",
+    "specs": {
+      "Resolution": "3440 x 1440 UWQHD",
+      "Refresh Rate": "144Hz G-Sync Compatible",
+      "Curvature": "1800R"
+    }
+  }
+]

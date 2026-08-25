@@ -1,0 +1,16 @@
+{
+  "name": "fullstack-ecommerce-app",
+  "version": "1.0.0",
+  "description": "Full-Stack Modern E-Commerce Web Application (React + Express + Node.js)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev:backend": "node --watch backend/server.js",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm install && npm run build",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": ["ecommerce", "react", "nodejs", "express", "jwt", "fullstack", "cart", "checkout"],
+  "author": "Vishlavth Karthik",
+  "license": "MIT"
+}
